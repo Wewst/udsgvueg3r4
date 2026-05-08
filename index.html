@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>NAKUR | Березники</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --radius-xl: 24px;
+      --radius-2xl: 32px;
+      --radius-full: 9999px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-ios: cubic-bezier(0.25, 0.1, 0.25, 1);
+      --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+      --duration: 0.4s;
+      --surface: #1a1a1c;
+      --surface-elevated: #242426;
+      --text: #f5f5f7;
+      --text-muted: #9898a0;
+      --accent: #ff6b35;
+      --accent-secondary: #00c853;
+      --border: rgba(255,255,255,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overscroll-behavior-y: none;
+    }
+    body {
+      font-family: 'Onest', -apple-system, sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      overscroll-behavior-y: none;
+    }
+    input, textarea, [contenteditable="true"] {
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Entrance overlay */
+    .entrance-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--surface);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeOut 0.6s var(--ease-out) 0.8s forwards;
+      pointer-events: none;
+    }
+    .entrance-logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      opacity: 0;
+      transform: scale(0.9) translateY(10px);
+      animation: entrancePop 0.7s var(--ease-out) 0.15s forwards;
+    }
+    @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+    @keyframes entrancePop {
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Page content – staggered entrance */
+    .page-content {
+      opacity: 0;
+      animation: pageIn 0.8s var(--ease-out) 0.4s forwards;
+    }
+    @keyframes pageIn { to { opacity: 1; } }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 16px 20px;
+      background: rgba(26,26,28,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: transform var(--duration) var(--ease-ios);
+    }
+    .header.hidden { transform: translateY(-100%); }
+
+    .hero {
+      position: relative;
+      padding: 24px 20px 32px;
+      overflow: hidden;
+    }
+    .hero-image-wrap {
+      border-radius: var(--radius-2xl);
+      overflow: hidden;
+      aspect-ratio: 1;
+      max-width: 360px;
+      margin: 0 auto 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      transition: transform var(--duration) var(--ease-out), box-shadow var(--duration) var(--ease-out);
+    }
+    .hero-image-wrap:hover {
+      transform: scale(1.02);
+      box-shadow: 0 24px 72px rgba(0,0,0,0.5);
+    }
+    .hero-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.15) contrast(1.05);
+      transition: filter var(--duration) var(--ease-out);
+    }
+    .hero-image-wrap:hover img { filter: saturate(1.25) contrast(1.08); }
+
+    .hero-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    /* Search */
+    .search-bar {
+      margin: 0 20px 24px;
+      padding: 14px 20px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform var(--duration) var(--ease-ios), box-shadow var(--duration) var(--ease-ios);
+    }
+    .search-bar:focus-within {
+      transform: scale(1.01);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+    }
+    .search-bar svg { flex-shrink: 0; opacity: 0.6; }
+    .search-bar input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text);
+      font: 1rem 'Onest', sans-serif;
+      outline: none;
+    }
+    .search-bar input::placeholder { color: var(--text-muted); }
+
+    /* Section grid – icons */
+    .sections {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 0 20px 28px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .section-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: transform var(--duration) var(--ease-ios), background var(--duration) var(--ease-ios), box-shadow var(--duration) var(--ease-ios);
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+    }
+    .section-btn:active { transform: scale(0.96); }
+    .section-btn:hover {
+      background: rgba(255,255,255,0.06);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+    .section-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .section-icon svg { width: 26px; height: 26px; }
+    .section-sale .section-icon { background: linear-gradient(135deg, #ff6b35 0%, #ff8f65 100%); box-shadow: 0 4px 16px rgba(255,107,53,0.4); }
+    .section-availability .section-icon { background: linear-gradient(135deg, #00c853 0%, #69f0ae 100%); box-shadow: 0 4px 16px rgba(0,200,83,0.4); }
+    .section-new .section-icon { background: linear-gradient(135deg, #7c4dff 0%, #b388ff 100%); box-shadow: 0 4px 16px rgba(124,77,255,0.4); }
+    .section-catalog .section-icon { background: linear-gradient(135deg, #2196f3 0%, #64b5f6 100%); box-shadow: 0 4px 16px rgba(33,150,243,0.4); }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: 10px;
+      padding: 0 20px 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 10px 18px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all var(--duration) var(--ease-ios);
+      white-space: nowrap;
+    }
+    .filter-chip:hover, .filter-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      transform: scale(1.06);
+      box-shadow: 0 6px 20px rgba(255,107,53,0.35);
+      transition: transform 0.38s var(--ease-spring), box-shadow 0.38s var(--ease-ios), background var(--duration) var(--ease-ios);
+    }
+
+    /* Products grid */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      padding: 0 20px 100px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .product-card {
+      background: rgba(36,36,38,0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.45s var(--ease-spring), box-shadow 0.45s var(--ease-ios);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .product-card:hover { transform: translateY(-5px) scale(1.01); box-shadow: 0 16px 48px rgba(0,0,0,0.38); }
+    .product-card:active { transform: scale(0.97); }
+    .product-image {
+      aspect-ratio: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.12) contrast(1.03);
+      transition: filter var(--duration) var(--ease-out);
+    }
+    .product-card:hover .product-image img { filter: saturate(1.22) contrast(1.06); }
+    .product-info { padding: 12px 14px; }
+    .product-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+    .product-price { font-size: 1rem; font-weight: 700; color: var(--accent); }
+    .product-old-price { font-size: 0.8rem; color: var(--text-muted); text-decoration: line-through; margin-left: 6px; }
+
+    /* Full-screen product detail – iOS modal */
+    .product-detail-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s var(--ease-ios), visibility 0.35s var(--ease-ios);
+    }
+    .product-detail-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .product-detail {
+      position: fixed;
+      inset: 0;
+      z-index: 1001;
+      background: rgba(26,26,28,0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      transform: translateY(100%);
+      border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+      overflow: hidden;
+      transition: transform 0.5s var(--ease-ios);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -12px 48px rgba(0,0,0,0.45);
+    }
+    .product-detail-overlay.open .product-detail {
+      transform: translateY(0);
+      transition: transform 0.55s var(--ease-spring);
+    }
+
+    .product-detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .product-detail-back {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform var(--duration) var(--ease-ios), background var(--duration);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .product-detail-back:active { transform: scale(0.9); }
+    .product-detail-title { font-size: 1.1rem; font-weight: 600; }
+    .product-detail-cart {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform var(--duration) var(--ease-ios);
+    }
+    .product-detail-cart:active { transform: scale(0.9); }
+
+    /* Swipeable gallery – iOS style */
+    .product-gallery {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      touch-action: pan-y pinch-zoom;
+    }
+    .product-gallery-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.35s var(--ease-ios);
+      will-change: transform;
+    }
+    .product-gallery-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .product-gallery-slide img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: var(--radius-xl);
+      filter: saturate(1.12) contrast(1.03);
+    }
+    .product-gallery-dots {
+      position: absolute;
+      bottom: 16px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      z-index: 2;
+    }
+    .product-gallery-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      transition: all var(--duration) var(--ease-ios);
+    }
+    .product-gallery-dot.active { background: #fff; transform: scale(1.2); }
+
+    .product-detail-body {
+      padding: 20px;
+      background: var(--surface);
+    }
+    .product-detail-name { font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; }
+    .product-detail-price { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .product-detail-desc { font-size: 0.95rem; color: var(--text-muted); margin-top: 12px; line-height: 1.5; }
+
+    .detail-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 6px;
+    }
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: transform var(--duration) var(--ease-ios), background var(--duration) var(--ease-ios);
+    }
+    .qty-btn:active { transform: scale(0.9); }
+    .qty-btn:hover { background: rgba(255,255,255,0.14); }
+    .qty-value {
+      min-width: 28px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .add-to-cart-btn {
+      border: 0;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, #ff6b35 0%, #ff8f65 100%);
+      color: #fff;
+      font: 600 0.95rem 'Onest', sans-serif;
+      padding: 14px 26px;
+      min-width: 220px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(255,107,53,0.35);
+      transition: transform var(--duration) var(--ease-ios), box-shadow var(--duration) var(--ease-ios);
+    }
+    .add-to-cart-btn:hover { box-shadow: 0 14px 34px rgba(255,107,53,0.45); }
+    .add-to-cart-btn:active { transform: scale(0.97); }
+    .add-to-cart-btn.success { background: linear-gradient(135deg, #00c853 0%, #69f0ae 100%); }
+
+    .cart-panel {
+      max-width: 560px;
+      margin: 0 auto 90px;
+      padding: 0 20px;
+      display: none;
+    }
+    .cart-panel.visible { display: block; animation: panelReveal 0.5s var(--ease-spring) both; }
+    @keyframes panelReveal {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .cart-card {
+      background: rgba(36,36,38,0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.28);
+      transition: transform 0.35s var(--ease-ios), box-shadow 0.35s var(--ease-ios);
+    }
+    .cart-card:active { transform: scale(0.995); }
+    .cart-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .cart-item:last-child { border-bottom: 0; }
+    .cart-item-name { font-weight: 600; }
+    .cart-item-meta { color: var(--text-muted); font-size: 0.88rem; margin-top: 2px; }
+    .cart-item-price { font-weight: 700; color: var(--accent); }
+    .cart-item-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cart-mini-btn {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform var(--duration) var(--ease-ios), background var(--duration) var(--ease-ios);
+    }
+    .cart-mini-btn:hover { background: rgba(255,255,255,0.14); }
+    .cart-mini-btn:active { transform: scale(0.92); }
+    .cart-item-qty {
+      min-width: 18px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .cart-remove-btn {
+      border: 0;
+      border-radius: var(--radius-full);
+      background: rgba(255, 80, 80, 0.15);
+      color: #ff7a7a;
+      font: 500 0.76rem 'Onest', sans-serif;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: transform var(--duration) var(--ease-ios), background var(--duration) var(--ease-ios);
+    }
+    .cart-remove-btn:hover { background: rgba(255, 80, 80, 0.24); }
+    .cart-remove-btn:active { transform: scale(0.97); }
+    .cart-empty {
+      color: var(--text-muted);
+      text-align: center;
+      padding: 14px 0;
+    }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .cart-form {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .cart-field label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .cart-field input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font: 0.95rem 'Onest', sans-serif;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color var(--duration) var(--ease-ios), box-shadow var(--duration) var(--ease-ios);
+    }
+    .cart-field input:focus {
+      border-color: rgba(255,107,53,0.8);
+      box-shadow: 0 0 0 3px rgba(255,107,53,0.22);
+    }
+    .cart-meeting {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .meeting-date-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .meeting-month-year {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+    .meeting-day-input {
+      width: 88px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font: 600 1rem 'Onest', sans-serif;
+      padding: 12px 14px;
+      text-align: center;
+      outline: none;
+      transition: border-color var(--duration) var(--ease-ios), box-shadow var(--duration) var(--ease-ios), transform 0.25s var(--ease-spring);
+    }
+    .meeting-day-input:focus {
+      border-color: rgba(255,107,53,0.85);
+      box-shadow: 0 0 0 3px rgba(255,107,53,0.2);
+      transform: scale(1.03);
+    }
+    .cart-submit {
+      border: 0;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+      color: #fff;
+      font: 600 0.95rem 'Onest', sans-serif;
+      padding: 12px 18px;
+      cursor: pointer;
+      transition: transform var(--duration) var(--ease-ios), opacity var(--duration) var(--ease-ios);
+    }
+    .cart-submit:active { transform: scale(0.98); }
+    .cart-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+    .cart-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .filter-chip-admin {
+      display: none !important;
+      background: linear-gradient(135deg, #7c4dff 0%, #5c6bc0 100%);
+      border-color: transparent;
+    }
+    .filter-chip-admin.filter-chip-visible {
+      display: inline-flex !important;
+      align-items: center;
+      animation: chipReveal 0.45s var(--ease-ios) both;
+    }
+    @keyframes chipReveal {
+      from { opacity: 0; transform: scale(0.92) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .orders-panel {
+      max-width: 560px;
+      margin: 0 auto 90px;
+      padding: 0 20px;
+      display: none;
+    }
+    .orders-panel.visible {
+      display: block;
+      animation: ordersIn 0.5s var(--ease-ios) both;
+    }
+    @keyframes ordersIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .order-card {
+      background: rgba(36,36,38,0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.26);
+      transition: transform 0.4s var(--ease-spring), box-shadow var(--duration) var(--ease-ios);
+    }
+    .order-card:active { transform: scale(0.99); }
+    .order-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .order-number {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .order-badge {
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+    }
+    .order-badge.processing {
+      background: rgba(255,167,38,0.15);
+      color: #ffb74d;
+      border-color: rgba(255,167,38,0.35);
+    }
+    .order-badge.confirmed {
+      background: rgba(0,200,83,0.18);
+      color: var(--accent-secondary);
+      border-color: rgba(0,200,83,0.35);
+    }
+    .order-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .order-lines {
+      font-size: 0.88rem;
+      color: var(--text);
+      line-height: 1.5;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .order-line { margin-bottom: 4px; }
+    .order-total-row {
+      margin-top: 10px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .admin-confirm-btn {
+      margin-top: 12px;
+      width: 100%;
+      border: 0;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--accent-secondary) 0%, #69f0ae 100%);
+      color: #0d1f;
+      font: 600 0.9rem 'Onest', sans-serif;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: transform var(--duration) var(--ease-ios), opacity var(--duration) var(--ease-ios), box-shadow var(--duration) var(--ease-ios);
+      box-shadow: 0 8px 24px rgba(0,200,83,0.25);
+    }
+    .admin-confirm-btn:hover { box-shadow: 0 10px 28px rgba(0,200,83,0.35); }
+    .admin-confirm-btn:active { transform: scale(0.98); }
+    .admin-confirm-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .orders-empty {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 28px 12px;
+      font-size: 0.95rem;
+    }
+    .orders-refresh-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="entrance-overlay">
+    <span class="entrance-logo">NAKUR | Березники</span>
+  </div>
+
+  <div class="page-content">
+    <header class="header">
+      <div class="hero-title">NAKUR | Березники</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-image-wrap">
+        <img src="https://sun9-87.userapi.com/s/v1/ig2/LxCBWwM0M9vAOAYH53kogpWUgBc4BcVuGdmmg_Eecv1n_VcP3BA6vkVx93GcOTbcWLv1yz5q9gr5kUwvi6P__NBY.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640&from=bu&u=y_KvtTkgUo_5PzaMagg8-NeSmKTg3FiRxouRk9M7liY&cs=640x0" alt="NAKUR | Березники">
+      </div>
+    </section>
+
+    <div class="search-bar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Поиск товаров..." autocomplete="off">
+    </div>
+
+    <nav class="sections">
+      <button class="section-btn section-sale">
+        <div class="section-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        </div>
+        Распродажа
+      </button>
+      <button class="section-btn section-availability">
+        <div class="section-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        В наличии
+      </button>
+      <button class="section-btn section-new">
+        <div class="section-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        Новинки
+      </button>
+      <button class="section-btn section-catalog">
+        <div class="section-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </div>
+        Каталог
+      </button>
+    </nav>
+
+    <div class="filters">
+      <button class="filter-chip active" data-filter="all">Все</button>
+      <button class="filter-chip" data-filter="cart">Моя корзина</button>
+      <button class="filter-chip" data-filter="orders">Мои заказы</button>
+      <button class="filter-chip filter-chip-admin" type="button" data-filter="admin-orders" id="adminOrdersChip" aria-hidden="true">Заказы</button>
+    </div>
+
+    <div class="products" id="productsGrid">
+      <div class="product-card" data-id="1" data-name="Лимон лайм" data-price="250" data-old="350" data-desc="Уютное худи oversize из мягкого хлопка." data-images='["https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600","https://images.unsplash.com/photo-1578768079052-aa76e52d6e6f?w=600"]'>
+        <div class="product-image"><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600" alt="Лимон лайм"></div>
+        <div class="product-info">
+          <div class="product-title">Лимон лайм</div>
+          <div class="product-price">250 ₽<span class="product-old-price">350 ₽</span></div>
+        </div>
+      </div>
+      <div class="product-card" data-id="2" data-name="Дыня личи" data-price="250" data-old="" data-desc="Классические белые кроссовки для повседневной носки." data-images='["https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600","https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=600"]'>
+        <div class="product-image"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600" alt="Дыня личи"></div>
+        <div class="product-info">
+          <div class="product-title">Дыня личи</div>
+          <div class="product-price">250 ₽</div>
+        </div>
+      </div>
+      <div class="product-card" data-id="3" data-name="Персиковый йогурт" data-price="250" data-old="350" data-desc="Базовая футболка из органического хлопка." data-images='["https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600"]'>
+        <div class="product-image"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600" alt="Персиковый йогурт"></div>
+        <div class="product-info">
+          <div class="product-title">Персиковый йогурт</div>
+          <div class="product-price">250 ₽<span class="product-old-price">350 ₽</span></div>
+        </div>
+      </div>
+      <div class="product-card" data-id="4" data-name="Ягодное мороженое" data-price="250" data-old="" data-desc="Слим-джинсы с высокой посадкой." data-images='["https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600"]'>
+        <div class="product-image"><img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600" alt="Ягодное мороженое"></div>
+        <div class="product-info">
+          <div class="product-title">Ягодное мороженое</div>
+          <div class="product-price">250 ₽</div>
+        </div>
+      </div>
+      <div class="product-card" data-id="5" data-name="Тархун фейхуа" data-price="250" data-old="" data-desc="Слим-джинсы с высокой посадкой." data-images='["https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600"]'>
+        <div class="product-image"><img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600" alt="Тархун фейхуа"></div>
+        <div class="product-info">
+          <div class="product-title">Тархун фейхуа</div>
+          <div class="product-price">250 ₽</div>
+        </div>
+      </div>
+      <div class="product-card" data-id="6" data-name="Арбузный лимонад" data-price="250" data-old="" data-desc="Слим-джинсы с высокой посадкой." data-images='["https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600"]'>
+        <div class="product-image"><img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600" alt="Арбузный лимонад"></div>
+        <div class="product-info">
+          <div class="product-title">Арбузный лимонад</div>
+          <div class="product-price">250 ₽</div>
+        </div>
+      </div>
+      <div class="product-card" data-id="7" data-name="Прайд вейп" data-price="250" data-old="" data-desc="Слим-джинсы с высокой посадкой." data-images='["https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600"]'>
+        <div class="product-image"><img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600" alt="Прайд вейп"></div>
+        <div class="product-info">
+          <div class="product-title">Прайд вейп</div>
+          <div class="product-price">250 ₽</div>
+        </div>
+      </div>
+      <div class="product-card" data-id="8" data-name="Мини" data-price="200" data-old="" data-desc="Слим-джинсы с высокой посадкой." data-images='["https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600"]'>
+        <div class="product-image"><img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600" alt="Мини"></div>
+        <div class="product-info">
+          <div class="product-title">Мини</div>
+          <div class="product-price">200 ₽</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-screen product detail -->
+  <div class="product-detail-overlay" id="productDetailOverlay">
+    <div class="product-detail">
+      <div class="product-detail-header">
+        <button class="product-detail-back" id="closeProductDetail" aria-label="Закрыть">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <span class="product-detail-title">Товар</span>
+        <div class="product-detail-cart" aria-label="В корзину">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        </div>
+      </div>
+      <div class="product-gallery" id="productGallery">
+        <div class="product-gallery-track" id="galleryTrack">
+          <!-- Slides injected by JS -->
+        </div>
+        <div class="product-gallery-dots" id="galleryDots"></div>
+      </div>
+      <div class="product-detail-body">
+        <h2 class="product-detail-name" id="detailName"></h2>
+        <div class="product-detail-price" id="detailPrice"></div>
+        <p class="product-detail-desc" id="detailDesc"></p>
+        <div class="detail-actions">
+          <div class="qty-control">
+            <button class="qty-btn" id="qtyMinus" type="button" aria-label="Уменьшить">−</button>
+            <span class="qty-value" id="qtyValue">1</span>
+            <button class="qty-btn" id="qtyPlus" type="button" aria-label="Увеличить">+</button>
+          </div>
+          <button class="add-to-cart-btn" id="addToCartBtn" type="button">Добавить в корзину</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="orders-panel" id="myOrdersPanel" aria-live="polite">
+    <div id="myOrdersWrap"></div>
+    <p class="orders-refresh-hint" id="myOrdersHint"></p>
+  </section>
+
+  <section class="orders-panel" id="adminOrdersPanel" aria-live="polite">
+    <div id="adminOrdersWrap"></div>
+    <p class="orders-refresh-hint" id="adminOrdersHint"></p>
+  </section>
+
+  <section class="cart-panel" id="cartPanel">
+    <div class="cart-card">
+      <div id="cartItemsWrap"></div>
+    </div>
+    <div class="cart-card">
+      <div class="cart-total">
+        <span>Итого</span>
+        <span id="cartTotalPrice">0 ₽</span>
+      </div>
+      <div class="cart-form">
+        <div class="cart-field">
+          <label>Адрес встречи</label>
+          <div class="cart-meeting">Адрес встречи</div>
+        </div>
+        <div class="cart-field">
+          <label for="meetingDayInput">День встречи (итог: ДД.ММ.ГГГГ)</label>
+          <div class="meeting-date-row">
+            <span class="meeting-month-year" id="meetingMonthYearLabel" aria-live="polite" title="Месяц и год (авто)"></span>
+            <input class="meeting-day-input" id="meetingDayInput" type="number" inputmode="numeric" min="1" max="31" placeholder="День" required>
+          </div>
+          <div class="cart-note" id="meetingDayHint" style="margin-top:8px"></div>
+        </div>
+        <div class="cart-field">
+          <label for="meetingTimeInput">Время встречи</label>
+          <input id="meetingTimeInput" type="time" required>
+        </div>
+        <div class="cart-field">
+          <label for="telegramInput">Ваш Telegram username (обязательно)</label>
+          <input id="telegramInput" type="text" placeholder="@username" required>
+        </div>
+        <button class="cart-submit" id="cartSubmitBtn" type="button">Подтвердить заказ</button>
+        <div class="cart-note" id="cartNote">Введите username в формате @username. Если автозаполнение недоступно, впишите вручную.</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* Если фронт открываете не с того же домена, что и API — укажите URL Render, например:
+       window.__API_BASE__ = 'https://ваш-сервис.onrender.com'; */
+       window.__API_BASE__ = 'https://gbkhhvh-1.onrender.com/';
+
+    // Entrance + header hide on scroll
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const header = document.querySelector('.header');
+      const sc = window.scrollY;
+      if (sc > 80) header.classList.toggle('hidden', sc > lastScroll);
+      lastScroll = sc;
+    }, { passive: true });
+
+    // Search + API + заказы
+    const searchInput = document.getElementById('searchInput');
+    const productCards = Array.from(document.querySelectorAll('.product-card'));
+    const productsGrid = document.getElementById('productsGrid');
+    const cartPanel = document.getElementById('cartPanel');
+    const cartItemsWrap = document.getElementById('cartItemsWrap');
+    const cartTotalPrice = document.getElementById('cartTotalPrice');
+    const meetingTimeInput = document.getElementById('meetingTimeInput');
+    const meetingDayInput = document.getElementById('meetingDayInput');
+    const telegramInput = document.getElementById('telegramInput');
+    const cartSubmitBtn = document.getElementById('cartSubmitBtn');
+    const cartNote = document.getElementById('cartNote');
+    const myOrdersPanel = document.getElementById('myOrdersPanel');
+    const adminOrdersPanel = document.getElementById('adminOrdersPanel');
+    const myOrdersWrap = document.getElementById('myOrdersWrap');
+    const adminOrdersWrap = document.getElementById('adminOrdersWrap');
+    const myOrdersHint = document.getElementById('myOrdersHint');
+    const adminOrdersHint = document.getElementById('adminOrdersHint');
+    const adminOrdersChip = document.getElementById('adminOrdersChip');
+
+    const tgApp = window.Telegram && window.Telegram.WebApp;
+    const ADMIN_TELEGRAM_IDS = (window.__ADMIN_TELEGRAM_IDS__ || ['5809093672']).map(String);
+
+    const CART_STORAGE_KEY = 'nakur_cart_v1';
+    let activeFilter = 'all';
+    const cart = new Map();
+    let selectedQty = 1;
+    let currentProduct = null;
+    let myOrdersPoll = null;
+    let adminOrdersPoll = null;
+
+    (function restrictCopyAndContextMenu() {
+      function allowInteractive(t) {
+        return t && t.closest && t.closest('input, textarea, [contenteditable="true"]');
+      }
+      document.addEventListener('copy', (e) => {
+        if (allowInteractive(e.target)) return;
+        e.preventDefault();
+      }, true);
+      document.addEventListener('cut', (e) => {
+        if (allowInteractive(e.target)) return;
+        e.preventDefault();
+      }, true);
+      document.addEventListener('contextmenu', (e) => {
+        if (allowInteractive(e.target)) return;
+        e.preventDefault();
+      }, true);
+    })();
+
+    function apiOrigin() {
+      const b = window.__API_BASE__;
+      return typeof b === 'string' ? b.replace(/\/$/, '') : '';
+    }
+
+    async function apiFetch(path, opts = {}) {
+      const url = `${apiOrigin()}${path}`;
+      const headers = { ...(opts.headers || {}) };
+      const uid = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user && tgApp.initDataUnsafe.user.id;
+      if (uid != null) headers['X-Telegram-User-Id'] = String(uid);
+      const res = await fetch(url, { ...opts, headers });
+      return res;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getTgUserId() {
+      try {
+        const u = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
+        return u && u.id != null ? String(u.id) : '';
+      } catch (_) { return ''; }
+    }
+
+    function isAdminUser() {
+      const id = getTgUserId();
+      return Boolean(id && ADMIN_TELEGRAM_IDS.includes(id));
+    }
+
+    function statusLabel(status) {
+      if (status === 'confirmed') return 'Подтверждён';
+      return 'В обработке';
+    }
+
+    function statusClass(status) {
+      return status === 'confirmed' ? 'confirmed' : 'processing';
+    }
+
+    function clearPoll(ref) {
+      if (ref) clearInterval(ref);
+    }
+
+    function persistCart() {
+      try {
+        const arr = Array.from(cart.values());
+        if (!arr.length) localStorage.removeItem(CART_STORAGE_KEY);
+        else localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(arr));
+      } catch (_) {}
+    }
+
+    function loadCartFromStorage() {
+      try {
+        const raw = localStorage.getItem(CART_STORAGE_KEY);
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return;
+        cart.clear();
+        for (const row of arr) {
+          if (!row || row.id == null) continue;
+          const id = String(row.id);
+          const name = String(row.name || '');
+          const price = Number(row.price);
+          const qty = Math.max(0, Math.floor(Number(row.qty)));
+          if (qty > 0 && Number.isFinite(price)) cart.set(id, { id, name, price, qty });
+        }
+      } catch (_) {}
+    }
+
+    function syncMeetingDateUi() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const maxD = new Date(y, m, 0).getDate();
+      const elLabel = document.getElementById('meetingMonthYearLabel');
+      const hint = document.getElementById('meetingDayHint');
+      if (elLabel) elLabel.textContent = `${String(m).padStart(2, '0')}.${y}`;
+      if (meetingDayInput) {
+        meetingDayInput.min = 1;
+        meetingDayInput.max = maxD;
+      }
+      if (hint) hint.textContent = `Месяц и год подставляются автоматически (формат ММ.ГГГГ). Укажите день (1–${maxD}). Дата встречи будет ДД.ММ.ГГГГ.`;
+    }
+
+    /** ISO YYYY-MM-DD → ДД.ММ.ГГГГ (день.месяц.год) */
+    function formatOrderMeetingDate(iso) {
+      if (!iso || typeof iso !== 'string') return '';
+      const p = iso.split('-');
+      if (p.length !== 3) return iso;
+      const y = p[0];
+      const mo = p[1];
+      const d = p[2];
+      if (!y || !mo || !d) return iso;
+      return `${String(d).padStart(2, '0')}.${String(mo).padStart(2, '0')}.${y}`;
+    }
+
+    function initTelegramUi() {
+      try {
+        tgApp && tgApp.ready();
+        tgApp && tgApp.expand();
+        if (tgApp && typeof tgApp.disableVerticalSwipes === 'function') {
+          tgApp.disableVerticalSwipes();
+        }
+        const u = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
+        if (u && u.username && !telegramInput.value) {
+          telegramInput.value = '@' + u.username;
+        }
+      } catch (_) {}
+      if (isAdminUser() && adminOrdersChip) {
+        adminOrdersChip.classList.add('filter-chip-visible');
+        adminOrdersChip.setAttribute('aria-hidden', 'false');
+      }
+    }
+
+    searchInput.addEventListener('input', () => {
+      renderProductVisibility();
+    });
+
+    function onFilterActivated() {
+      clearPoll(myOrdersPoll);
+      myOrdersPoll = null;
+      clearPoll(adminOrdersPoll);
+      adminOrdersPoll = null;
+      if (activeFilter === 'orders') {
+        fetchMyOrders();
+        myOrdersPoll = setInterval(fetchMyOrders, 12000);
+        myOrdersHint.textContent = 'Статусы обновляются автоматически.';
+      } else if (activeFilter === 'admin-orders') {
+        fetchAdminOrders();
+        adminOrdersPoll = setInterval(fetchAdminOrders, 12000);
+        adminOrdersHint.textContent = 'Список обновляется автоматически.';
+      } else {
+        myOrdersHint.textContent = '';
+        adminOrdersHint.textContent = '';
+      }
+    }
+
+    // Filters
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        if (chip.dataset.filter === 'admin-orders' && !isAdminUser()) return;
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeFilter = chip.dataset.filter || 'all';
+        if (activeFilter === 'cart') syncMeetingDateUi();
+        renderProductVisibility();
+        renderCart();
+        onFilterActivated();
+      });
+    });
+
+    // Product detail – open/close
+    const overlay = document.getElementById('productDetailOverlay');
+    const closeBtn = document.getElementById('closeProductDetail');
+    const galleryEl = document.getElementById('productGallery');
+    const galleryTrack = document.getElementById('galleryTrack');
+    const galleryDots = document.getElementById('galleryDots');
+
+    function openProductDetail(card) {
+      currentProduct = card;
+      selectedQty = 1;
+      updateQty();
+      const name = card.dataset.name || '';
+      const price = card.dataset.price || '';
+      const oldPrice = card.dataset.old || '';
+      const desc = card.dataset.desc || '';
+      let images = [];
+      try { images = JSON.parse(card.dataset.images || '[]'); } catch (_) {}
+      if (!images.length) images = [card.querySelector('.product-image img')?.src].filter(Boolean);
+
+      document.getElementById('detailName').textContent = name;
+      document.getElementById('detailPrice').innerHTML = price ? price + ' ₽' + (oldPrice ? `<span style="font-size:0.9rem;color:var(--text-muted);text-decoration:line-through;margin-left:8px">${oldPrice} ₽</span>` : '') : '';
+      document.getElementById('detailDesc').textContent = desc;
+
+      galleryTrack.innerHTML = '';
+      galleryDots.innerHTML = '';
+      images.forEach((src, i) => {
+        const slide = document.createElement('div');
+        slide.className = 'product-gallery-slide';
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = name;
+        slide.appendChild(img);
+        galleryTrack.appendChild(slide);
+
+        const dot = document.createElement('span');
+        dot.className = 'product-gallery-dot' + (i === 0 ? ' active' : '');
+        dot.dataset.index = i;
+        galleryDots.appendChild(dot);
+      });
+
+      currentSlide = 0;
+      updateGallery();
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProductDetail() {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    closeBtn.addEventListener('click', closeProductDetail);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeProductDetail(); });
+
+    productCards.forEach(card => {
+      card.addEventListener('click', () => openProductDetail(card));
+    });
+
+    function updateQty() {
+      document.getElementById('qtyValue').textContent = String(selectedQty);
+    }
+
+    document.getElementById('qtyMinus').addEventListener('click', () => {
+      selectedQty = Math.max(1, selectedQty - 1);
+      updateQty();
+    });
+    document.getElementById('qtyPlus').addEventListener('click', () => {
+      selectedQty += 1;
+      updateQty();
+    });
+
+    function addCurrentProductToCart() {
+      if (!currentProduct) return;
+      const id = currentProduct.dataset.id;
+      const name = currentProduct.dataset.name || '';
+      const price = Number(currentProduct.dataset.price || 0);
+      const item = cart.get(id) || { id, name, price, qty: 0 };
+      item.qty += selectedQty;
+      cart.set(id, item);
+      tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.impactOccurred('light');
+
+      const addBtn = document.getElementById('addToCartBtn');
+      addBtn.classList.add('success');
+      addBtn.textContent = `Добавлено: ${selectedQty}`;
+      setTimeout(() => {
+        addBtn.classList.remove('success');
+        addBtn.textContent = 'Добавить в корзину';
+      }, 900);
+      renderCart();
+    }
+
+    document.getElementById('addToCartBtn').addEventListener('click', addCurrentProductToCart);
+    document.querySelector('.product-detail-cart').addEventListener('click', addCurrentProductToCart);
+
+    function renderProductVisibility() {
+      const q = searchInput.value.trim().toLowerCase();
+      const showCartOnly = activeFilter === 'cart';
+      const showMyOrders = activeFilter === 'orders';
+      const showAdminOrders = activeFilter === 'admin-orders';
+      const hideGrid = showMyOrders || showAdminOrders;
+
+      productCards.forEach(card => {
+        const id = card.dataset.id;
+        const name = (card.dataset.name || '').toLowerCase();
+        const bySearch = !q || name.includes(q);
+        const byFilter = !showCartOnly || cart.has(id);
+        card.style.display = !hideGrid && bySearch && byFilter ? '' : 'none';
+      });
+
+      productsGrid.style.display = hideGrid ? 'none' : 'grid';
+      cartPanel.classList.toggle('visible', showCartOnly && !hideGrid);
+      myOrdersPanel.classList.toggle('visible', showMyOrders);
+      adminOrdersPanel.classList.toggle('visible', showAdminOrders);
+      if (!showCartOnly || hideGrid) cartPanel.classList.remove('visible');
+      if (showCartOnly && !hideGrid) syncMeetingDateUi();
+    }
+
+    let myOrdersCache = [];
+
+    async function fetchMyOrders() {
+      const tg = telegramInput.value.trim().toLowerCase();
+      const uid = getTgUserId();
+      const qs = new URLSearchParams();
+      if (tg) qs.set('telegram', tg);
+      if (uid) qs.set('userId', uid);
+      try {
+        const res = await apiFetch('/api/orders/my?' + qs.toString());
+        if (!res.ok) throw new Error('bad');
+        const data = await res.json();
+        myOrdersCache = data.orders || [];
+        renderMyOrdersList();
+      } catch (_) {
+        myOrdersWrap.innerHTML = '<div class="orders-empty">Не удалось загрузить заказы. Убедитесь, что сервер запущен и в начале скрипта указан верный <code>__API_BASE__</code>.</div>';
+      }
+    }
+
+    function renderMyOrdersList() {
+      if (!myOrdersCache.length) {
+        myOrdersWrap.innerHTML = '<div class="orders-empty">Здесь появятся ваши заказы после подтверждения в корзине.</div>';
+        return;
+      }
+      myOrdersWrap.innerHTML = myOrdersCache.map((o, idx) => {
+        const lines = (o.items || []).map((i) =>
+          `<div class="order-line">• ${escapeHtml(i.name)} × ${i.qty} — ${formatRub(Number(i.price) * Number(i.qty))}</div>`
+        ).join('');
+        const delay = 0.05 * idx;
+        const dateLine = o.meetingDate
+          ? `Дата: ${escapeHtml(formatOrderMeetingDate(o.meetingDate))}<br>`
+          : '';
+        return `<div class="order-card" style="animation: ordersIn 0.45s var(--ease-ios) ${delay}s both">
+          <div class="order-card-head">
+            <div class="order-number">№${escapeHtml(o.orderNumber)}</div>
+            <span class="order-badge ${statusClass(o.status)}">${statusLabel(o.status)}</span>
+          </div>
+          <div class="order-meta">
+            ${escapeHtml(o.meetingAddress || 'Адрес встречи')}<br>
+            ${dateLine}
+            Время: ${escapeHtml(o.meetingTime || '—')}<br>
+            Telegram: ${escapeHtml(o.telegramUsername || '—')}
+          </div>
+          <div class="order-lines">${lines}<div class="order-total-row">Итого: ${formatRub(Number(o.total || 0))}</div></div>
+        </div>`;
+      }).join('');
+    }
+
+    let adminOrdersCache = [];
+
+    async function fetchAdminOrders() {
+      try {
+        const res = await apiFetch('/api/orders/admin');
+        if (res.status === 403) {
+          adminOrdersWrap.innerHTML = '<div class="orders-empty">Нет доступа.</div>';
+          return;
+        }
+        if (!res.ok) throw new Error('bad');
+        const data = await res.json();
+        adminOrdersCache = data.orders || [];
+        renderAdminOrdersList();
+      } catch (_) {
+        adminOrdersWrap.innerHTML = '<div class="orders-empty">Ошибка загрузки заказов админа.</div>';
+      }
+    }
+
+    function renderAdminOrdersList() {
+      if (!adminOrdersCache.length) {
+        adminOrdersWrap.innerHTML = '<div class="orders-empty">Заказов пока нет.</div>';
+        return;
+      }
+      adminOrdersWrap.innerHTML = adminOrdersCache.map((o, idx) => {
+        const lines = (o.items || []).map((i) =>
+          `<div class="order-line">• ${escapeHtml(i.name)} × ${i.qty} — ${formatRub(Number(i.price) * Number(i.qty))}</div>`
+        ).join('');
+        const delay = 0.04 * idx;
+        const canConfirm = o.status !== 'confirmed';
+        const btn = canConfirm
+          ? `<button type="button" class="admin-confirm-btn" data-admin-action="confirm" data-order-id="${escapeHtml(o.id)}">Подтвердить заказ</button>`
+          : `<button type="button" class="admin-confirm-btn" disabled>Уже подтверждён</button>`;
+        const dateLineAdm = o.meetingDate
+          ? `Дата: ${escapeHtml(formatOrderMeetingDate(o.meetingDate))}<br>`
+          : '';
+        return `<div class="order-card" style="animation: ordersIn 0.45s var(--ease-ios) ${delay}s both">
+          <div class="order-card-head">
+            <div class="order-number">№${escapeHtml(o.orderNumber)} · ${escapeHtml(o.telegramUsername || '')}</div>
+            <span class="order-badge ${statusClass(o.status)}">${statusLabel(o.status)}</span>
+          </div>
+          <div class="order-meta">
+            ${escapeHtml(o.meetingAddress || '')}<br>
+            ${dateLineAdm}
+            Время: ${escapeHtml(o.meetingTime || '—')}<br>
+            Telegram user id клиента: ${escapeHtml(o.clientTelegramUserId != null ? String(o.clientTelegramUserId) : '—')}
+          </div>
+          <div class="order-lines">${lines}<div class="order-total-row">Итого: ${formatRub(Number(o.total || 0))}</div></div>
+          ${btn}
+        </div>`;
+      }).join('');
+    }
+
+    adminOrdersWrap.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.admin-confirm-btn[data-admin-action="confirm"]');
+      if (!btn) return;
+      const oid = btn.getAttribute('data-order-id');
+      if (!oid) return;
+      btn.disabled = true;
+      try {
+        const res = await apiFetch('/api/orders/' + encodeURIComponent(oid) + '/confirm', { method: 'PATCH' });
+        if (!res.ok) throw new Error('fail');
+        tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.notificationOccurred('success');
+        await fetchAdminOrders();
+        await fetchMyOrders();
+      } catch (_) {
+        btn.disabled = false;
+        tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.notificationOccurred('error');
+      }
+    });
+
+    function formatRub(v) {
+      return `${v.toLocaleString('ru-RU')} ₽`;
+    }
+
+    function renderCart() {
+      const items = Array.from(cart.values());
+      if (!items.length) {
+        cartItemsWrap.innerHTML = '<div class="cart-empty">Корзина пока пустая</div>';
+      } else {
+        cartItemsWrap.innerHTML = items.map(item => {
+          const line = item.price * item.qty;
+          return `<div class="cart-item">
+            <div>
+              <div class="cart-item-name">${escapeHtml(item.name)}</div>
+              <div class="cart-item-meta">Цена за 1 шт: ${formatRub(item.price)}</div>
+            </div>
+            <div class="cart-item-right">
+              <div class="cart-item-price">${formatRub(line)}</div>
+              <div class="cart-item-controls">
+                <button class="cart-mini-btn" type="button" data-action="decrease" data-id="${item.id}" aria-label="Уменьшить">−</button>
+                <span class="cart-item-qty">${item.qty}</span>
+                <button class="cart-mini-btn" type="button" data-action="increase" data-id="${item.id}" aria-label="Увеличить">+</button>
+              </div>
+              <button class="cart-remove-btn" type="button" data-action="remove" data-id="${item.id}">Удалить</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+      cartTotalPrice.textContent = formatRub(total);
+      cartSubmitBtn.disabled = !items.length;
+      persistCart();
+    }
+
+    function tryFillTelegramUsername() {
+      const stored = localStorage.getItem('telegramUsername') || '';
+      if (stored && !telegramInput.value) telegramInput.value = stored;
+    }
+
+    cartItemsWrap.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-action][data-id]');
+      if (!btn) return;
+
+      const { action, id } = btn.dataset;
+      const item = cart.get(id);
+      if (!item) return;
+
+      if (action === 'increase') {
+        item.qty += 1;
+        cart.set(id, item);
+      } else if (action === 'decrease') {
+        item.qty -= 1;
+        if (item.qty <= 0) {
+          cart.delete(id);
+        } else {
+          cart.set(id, item);
+        }
+      } else if (action === 'remove') {
+        cart.delete(id);
+      }
+
+      renderCart();
+      renderProductVisibility();
+    });
+
+    cartSubmitBtn.addEventListener('click', async () => {
+      const items = Array.from(cart.values());
+      const tg = telegramInput.value.trim();
+      const time = meetingTimeInput.value.trim();
+      syncMeetingDateUi();
+      const now = new Date();
+      const meetingYear = now.getFullYear();
+      const meetingMonth = now.getMonth() + 1;
+      const maxDay = new Date(meetingYear, meetingMonth, 0).getDate();
+      const dayNum = Math.floor(Number(meetingDayInput && meetingDayInput.value));
+      const validTg = /^@[A-Za-z0-9_]{5,}$/.test(tg);
+      if (!items.length) {
+        cartNote.textContent = 'Корзина пуста. Добавьте товары.';
+        return;
+      }
+      if (!Number.isFinite(dayNum) || dayNum < 1 || dayNum > maxDay) {
+        cartNote.textContent = `Укажите день встречи от 1 до ${maxDay}.`;
+        return;
+      }
+      const checkDate = new Date(meetingYear, meetingMonth - 1, dayNum);
+      if (checkDate.getDate() !== dayNum) {
+        cartNote.textContent = 'Некорректная дата. Проверьте число месяца.';
+        return;
+      }
+      if (!time) {
+        cartNote.textContent = 'Укажите время встречи.';
+        return;
+      }
+      if (!validTg) {
+        cartNote.textContent = 'Telegram username обязателен: формат @username.';
+        return;
+      }
+      localStorage.setItem('telegramUsername', tg);
+      cartSubmitBtn.disabled = true;
+      cartNote.textContent = 'Отправляем заказ…';
+      try {
+        const payload = {
+          items: items.map((i) => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
+          meetingTime: time,
+          meetingYear,
+          meetingMonth,
+          meetingDay: dayNum,
+          telegramUsername: tg,
+          meetingAddress: 'Адрес встречи',
+          clientTelegramUserId: getTgUserId() || null,
+        };
+        const res = await apiFetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'order_failed');
+        const ord = data.order;
+        cart.clear();
+        renderCart();
+        renderProductVisibility();
+        tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.notificationOccurred('success');
+        cartNote.textContent = `Заказ №${ord.orderNumber} создан. Статус: В обработке. Сообщение «заказ принят» в Telegram придёт после подтверждения админом.`;
+        const ordersChip = document.querySelector('.filter-chip[data-filter="orders"]');
+        if (ordersChip) {
+          document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+          ordersChip.classList.add('active');
+          activeFilter = 'orders';
+          renderProductVisibility();
+          renderCart();
+          onFilterActivated();
+        }
+        await fetchMyOrders();
+      } catch (_) {
+        cartNote.textContent = 'Не удалось отправить заказ. Запустите backend (папка server) или проверьте window.__API_BASE__.';
+        tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.notificationOccurred('error');
+      } finally {
+        cartSubmitBtn.disabled = !Array.from(cart.values()).length;
+      }
+    });
+
+    loadCartFromStorage();
+    initTelegramUi();
+    tryFillTelegramUsername();
+    syncMeetingDateUi();
+    renderCart();
+    renderProductVisibility();
+
+    // Swipeable gallery – iOS-like
+    let currentSlide = 0;
+    let startX = 0, currentX = 0;
+
+    function updateGallery() {
+      if (!galleryTrack.children.length) return;
+      const w = galleryTrack.parentElement.offsetWidth;
+      galleryTrack.style.transform = `translateX(${-currentSlide * w}px)`;
+      document.querySelectorAll('.product-gallery-dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+    }
+
+    galleryEl.addEventListener('touchstart', (e) => {
+      startX = e.touches[0].clientX;
+    }, { passive: true });
+
+    galleryEl.addEventListener('touchmove', (e) => {
+      currentX = e.touches[0].clientX;
+      const diff = currentX - startX;
+      const w = galleryEl.offsetWidth;
+      const slides = galleryTrack.children.length;
+      if (slides <= 1) return;
+      let offset = -currentSlide * w + diff;
+      offset = Math.max(-(slides - 1) * w, Math.min(0, offset));
+      galleryTrack.style.transition = 'none';
+      galleryTrack.style.transform = `translateX(${offset}px)`;
+    }, { passive: true });
+
+    galleryEl.addEventListener('touchend', (e) => {
+      galleryTrack.style.transition = '';
+      const diff = currentX - startX;
+      const w = galleryEl.offsetWidth;
+      const slides = galleryTrack.children.length;
+      if (Math.abs(diff) > w * 0.2) {
+        if (diff > 0 && currentSlide > 0) currentSlide--;
+        else if (diff < 0 && currentSlide < slides - 1) currentSlide++;
+      }
+      updateGallery();
+    }, { passive: true });
+
+    galleryEl.addEventListener('mousedown', (e) => {
+      startX = e.clientX;
+      currentX = startX;
+    });
+
+    galleryEl.addEventListener('mousemove', (e) => {
+      if (e.buttons !== 1) return;
+      currentX = e.clientX;
+      const diff = currentX - startX;
+      const w = galleryEl.offsetWidth;
+      const slides = galleryTrack.children.length;
+      if (slides <= 1) return;
+      let offset = -currentSlide * w + diff;
+      offset = Math.max(-(slides - 1) * w, Math.min(0, offset));
+      galleryTrack.style.transition = 'none';
+      galleryTrack.style.transform = `translateX(${offset}px)`;
+    });
+
+    galleryEl.addEventListener('mouseup', () => {
+      galleryTrack.style.transition = '';
+      const diff = currentX - startX;
+      const w = galleryEl.offsetWidth;
+      const slides = galleryTrack.children.length;
+      if (Math.abs(diff) > w * 0.2) {
+        if (diff > 0 && currentSlide > 0) currentSlide--;
+        else if (diff < 0 && currentSlide < slides - 1) currentSlide++;
+      }
+      updateGallery();
+    });
+
+    galleryEl.addEventListener('mouseleave', () => {
+      galleryTrack.style.transition = '';
+      updateGallery();
+    });
+
+    galleryDots.addEventListener('click', (e) => {
+      const dot = e.target.closest('.product-gallery-dot');
+      if (!dot) return;
+      const i = parseInt(dot.dataset.index, 10);
+      if (!isNaN(i)) { currentSlide = i; updateGallery(); }
+    });
+
+    // Stagger animation for cards
+    const cards = document.querySelectorAll('.product-card');
+    cards.forEach((card, i) => {
+      card.style.animation = `pageIn 0.5s var(--ease-out) ${0.6 + i * 0.08}s both`;
+    });
+  </script>
+</body>
+</html>
